@@ -16,6 +16,8 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;background:var(--sand);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
   .wrap{max-width:880px;margin:0 auto;padding:0 18px}
+  .prep{padding:22px 24px}.prep h3{margin:20px 0 8px;color:var(--sea-deep)}.prep h3:first-child{margin-top:0}.prep a{color:var(--sea-deep)}
+  .pack-progress{font-weight:700;color:var(--sea-deep);margin-bottom:12px}.pack-group{list-style:none}.pack-group li{border-bottom:1px solid var(--line)}.pack-group li:last-child{border:0}.pack-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}.pack-item input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--sea)}.pack-item span{flex:1}.pack-item .small{display:block;font-size:12.5px;color:var(--muted)}.pack-item input:checked+span{text-decoration:line-through;color:var(--muted)}.pack-note{font-size:13px;color:var(--muted);margin:10px 0 0}
 
   header{background:linear-gradient(160deg,var(--sea-deep),var(--sea) 60%,#3fb0b0);color:#fff;padding:48px 0 34px;position:relative;overflow:hidden}
   header::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-40px;height:80px;background:var(--sand);border-radius:50% 50% 0 0}
@@ -115,11 +117,11 @@
   </section>
 
   <section>
-    <h2>예약할 것 ✅</h2>
-    <p class="theme">체크하면 이 기기에 저장돼요.</p>
+    <h2>예약 완료 ✅</h2>
+    <p class="theme">확정된 4건. 현지 시각과 픽업 장소는 바우처를 기준으로 확인하세요.</p>
     <div class="panel">
       <table>
-        <thead><tr><th>할 일</th><th>언제</th><th>어디서</th></tr></thead>
+        <thead><tr><th>예약</th><th>언제</th><th>연락처·상품</th></tr></thead>
         <tbody id="bookings"></tbody>
       </table>
       <div class="free">
@@ -135,6 +137,16 @@
     </div>
   </section>
 
+  <section id="packing">
+    <h2>출발 전 · 준비물 체크리스트 🧳</h2>
+    <p class="theme">두 사람 기준입니다. 각 항목을 체크하면 이 기기에 저장돼요.</p>
+    <div class="panel prep">
+      <p class="pack-progress" id="pack-progress" aria-live="polite"></p>
+      <div id="pack-groups"></div>
+      <p class="pack-note"><b>스노클 장비 대여:</b> 스쿠버 장비는 예약 상품에 포함되지만 12/9 이파오 자유 스노클링 장비는 포함되지 않습니다. <a href="https://www.visitguam.com/listing/dusit-thani-guam-resort/1099/" target="_blank" rel="noopener">괌 관광청</a>은 두짓타니의 해변 장비 대여를 표시하지만 마스크·호흡관·핀·구명조끼의 재고와 이파오 반출 가능 여부는 확인되지 않았습니다. <a href="mailto:dtguconcierge@dusit.com">호텔 컨시어지에 문의</a>하고 확답이 없다면 한국에서 각자 장비를 챙기세요. 이파오 해변 자체의 장비 대여소는 확인되지 않았습니다.</p>
+    </div>
+  </section>
+
   <section>
     <h2>알아둘 것 💡</h2>
     <div class="tips">
@@ -143,7 +155,6 @@
       <div class="tip"><b>12월 날씨</b>건기로 접어드는 시기지만 바람이 불면 다이빙이 취소될 수 있어요. 수요일 오전을 예비로.</div>
       <div class="tip"><b>공항 이동</b>호텔 셔틀은 차량당 편도 USD 100. 공항까지 10분 거리라 택시가 훨씬 저렴해요.</div>
       <div class="tip"><b>챙길 것</b>스노클 마스크, 물신(건비치·이파오), 선크림, 방수팩.</div>
-      <div class="tip"><b>두짓골드</b>무료 가입하면 Tasi Grill 등 호텔 식당 할인. 결제 전에 먼저 말하기.</div>
     </div>
   </section>
 </main>
@@ -158,16 +169,16 @@ const DAYS = [
    stops:[
     {t:"13:00", n:"괌 공항 도착 → 호텔에 짐 맡기기", d:"택시 10분", tag:["act","이동"], lat:13.48564, lng:144.80014},
     {t:"14:00", n:"점심 · Beachin' Shrimp", d:"호텔 옆 두짓 플레이스, 갈릭 새우 요리", tag:["meal","점심"], lat:13.51360, lng:144.80580},
-    {t:"15:00", n:"체크인", d:"레이트 체크아웃(12/10)도 이때 요청", tag:["act","호텔"], lat:HOTEL.lat, lng:HOTEL.lng, skip:true},
+    {t:"15:00", n:"체크인", d:"짐 정리 후 해변으로", tag:["act","호텔"], lat:HOTEL.lat, lng:HOTEL.lng, skip:true},
     {t:"15:30", n:"호텔 앞 투몬 비치", d:"물놀이 → 비치바에서 한잔", tag:["beach","해변"], lat:13.51542, lng:144.80487},
     {t:"17:15", n:"투몬 나이트마켓", d:"일요일 저녁만 열리는 야시장, 걸어서 7분", tag:["shop","구경"], lat:13.50963, lng:144.80517},
-    {t:"19:00", n:"저녁 · Alfredo's Steak House", d:"호텔 안 파인다이닝 스테이크하우스", tag:["meal","저녁"], book:true, lat:13.51388, lng:144.80481}
+    {t:"19:30", n:"저녁 · Alfredo's Steak House", d:"예약 완료 · 호텔 안 파인다이닝 스테이크하우스", tag:["meal","저녁"], book:true, lat:13.51388, lng:144.80481}
   ]},
   {key:"d2", color:"var(--d2)", hex:"#0e7c86", tab:"12/7 월", title:"Day 2 · 12월 7일 (월)", theme:"액티비티 — 체험 스쿠버다이빙 + 해변",
    stops:[
-    {t:"09:00", n:"아침 · Aqua 조식", d:"다이빙 전이라 너무 배부르지 않게", tag:["meal","아침"], lat:13.51418, lng:144.80449, skip:true},
-    {t:"10:50", n:"다이빙 업체 픽업", d:"두짓타니 G층 로비", tag:["act","픽업"], lat:HOTEL.lat, lng:HOTEL.lng},
-    {t:"12:00", n:"피쉬아이 체험 스쿠버다이빙", d:"자격증 없이 가능, 안전교육 포함 · 14:00쯤 호텔 복귀", tag:["act","다이빙"], book:true, lat:13.46930, lng:144.70520},
+    {t:"08:00", n:"아침 · Aqua 조식", d:"09:30 픽업 전이라 너무 배부르지 않게", tag:["meal","아침"], lat:13.51418, lng:144.80449, skip:true},
+    {t:"09:30", n:"다이빙 업체 픽업", d:"예약 완료 · 호텔 픽업 장소는 바우처 확인", tag:["act","픽업"], lat:HOTEL.lat, lng:HOTEL.lng},
+    {t:"오전", n:"체험 스쿠버다이빙", d:"자격증 없이 가능 · 시작·복귀 시각은 업체 바우처 확인", tag:["act","다이빙"], book:true, lat:13.46930, lng:144.70520},
     {t:"14:30", n:"늦은 점심 · Heavy Hitters", d:"차모로 BBQ 플레이트, 양이 많아서 하나 나눠도 OK", tag:["meal","점심"], lat:13.50960, lng:144.80378},
     {t:"15:45", n:"카페 · CoffeeSlut", d:"호텔 근처, 커피 + 크루아상", tag:["meal","카페"], lat:13.51427, lng:144.80561},
     {t:"16:45", n:"투몬 비치 + 일몰", d:"12월엔 해가 6시 전에 져요", tag:["beach","해변"], lat:13.51542, lng:144.80487},
@@ -198,19 +209,17 @@ const DAYS = [
    stops:[
     {t:"08:00", n:"아침 · Aqua 조식", d:"", tag:["meal","아침"], lat:13.51418, lng:144.80449, skip:true},
     {t:"09:00", n:"마지막 해변 수영", d:"호텔 앞 투몬 비치", tag:["beach","해변"], lat:13.51542, lng:144.80487},
-    {t:"11:00", n:"체크아웃", d:"레이트 체크아웃 받았으면 여유롭게", tag:["act","호텔"], lat:HOTEL.lat, lng:HOTEL.lng},
+    {t:"11:00", n:"체크아웃", d:"호텔의 실제 체크아웃 시각을 예약 확인서에서 확인", tag:["act","호텔"], lat:HOTEL.lat, lng:HOTEL.lng},
     {t:"12:15", n:"점심 · Eggs 'n Things", d:"걸어서 · 팬케이크, 로코모코", tag:["meal","점심"], lat:13.51596, lng:144.80701},
     {t:"14:00", n:"공항으로 출발", d:"16:50 출발편 · 택시 10분", tag:["act","이동"], lat:13.48564, lng:144.80014}
   ]}
 ];
 
 const BOOKINGS = [
-  {id:"b6", what:"두짓골드 회원 가입", when:"출발 전", where:'<a href="https://dusit.com/dusitthani-guamresort" target="_blank" rel="noopener">두짓 공식 사이트 ↗</a>', note:"무료 · 호텔 식당 할인"},
-  {id:"b1", what:"Alfredo's Steak House", when:"12/6 19:00", where:'<a href="tel:+16716488000">☎ +1 671-648-8000</a><span class="small">호텔 직접 (OpenTable도 가능)</span>', note:"수수료 없음"},
-  {id:"b2", what:"체험 스쿠버다이빙 (2차 타임)", when:"12/7 10:50 픽업", where:'<a href="https://www.waug.com/ko/activities/131776" target="_blank" rel="noopener">와그 ↗</a> · <a href="https://www.myrealtrip.com/offers/20924" target="_blank" rel="noopener">마이리얼트립 ↗</a>', note:"써니다이브 · 쿠폰가 비교 후 예약"},
-  {id:"b3", what:"Tasi Grill", when:"12/7 19:00", where:'<a href="tel:+16716488525">☎ +1 671-648-8525</a><span class="small">호텔 직접 (OpenTable도 가능)</span>', note:"창가 자리 · 두짓골드 할인"},
-  {id:"b4", what:"별빛네컷 1차 (리가로얄)", when:"12/8 17:20 픽업", where:'<a href="https://experiences.myrealtrip.com/products/3880763" target="_blank" rel="noopener">마이리얼트립 ↗</a>', note:"디너 옵션은 목~토만 → 이번엔 BASIC"},
-  {id:"b5", what:"레이트 체크아웃", when:"12/10", where:'<a href="mailto:dtgu@dusit.com">dtgu@dusit.com</a><span class="small">또는 체크인 때 요청</span>', note:"무료인지 확인"}
+  {id:"b1", what:"Alfredo's Steak House", when:"12/6 19:30", where:'<a href="tel:+16716488000">☎ +1 671-648-8000</a>', note:"예약 완료"},
+  {id:"b2", what:"체험 스쿠버다이빙", when:"12/7 09:30 픽업", where:'<a href="https://www.waug.com/ko/activities/131776" target="_blank" rel="noopener">상품 안내 ↗</a>', note:"예약 완료 · 예약처·픽업 장소는 바우처 확인"},
+  {id:"b3", what:"Tasi Grill", when:"12/7 19:00", where:'<a href="tel:+16716488525">☎ +1 671-648-8525</a>', note:"예약 완료"},
+  {id:"b4", what:"별빛네컷", when:"12/8 17:20 픽업", where:'<a href="https://experiences.myrealtrip.com/products/3880763" target="_blank" rel="noopener">상품 안내 ↗</a>', note:"예약 완료 · 픽업 장소는 바우처 확인"}
 ];
 
 const tabs = document.getElementById('tabs');
@@ -267,26 +276,93 @@ DAYS.forEach((d,i)=>{
 
 try{
   map = L.map('map',{scrollWheelZoom:false,tap:true});
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+  L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, tiles by <a href="https://www.hotosm.org/">HOT</a>'}).addTo(map);
   layer = L.layerGroup().addTo(map);
 }catch(e){ document.getElementById('map').style.display='none'; }
 
 const start = Math.max(0, DAYS.findIndex(d=>'#'+d.key===location.hash));
 render(start);
 
-// 예약 체크리스트
-let saved = {};
-try{ saved = JSON.parse(localStorage.getItem('guam-bookings')||'{}'); }catch(e){}
+// 확정된 예약
 document.getElementById('bookings').innerHTML = BOOKINGS.map(b=>`
   <tr>
-    <td><label class="check"><input type="checkbox" data-id="${b.id}" ${saved[b.id]?'checked':''}><span>${b.what}<span class="small">${b.note}</span></span></label></td>
+    <td><span class="check">✅ <span>${b.what}<span class="small">${b.note}</span></span></span></td>
     <td>${b.when}</td>
     <td>${b.where}</td>
   </tr>`).join('');
-document.querySelectorAll('#bookings input').forEach(cb=>cb.addEventListener('change',()=>{
-  saved[cb.dataset.id]=cb.checked;
-  try{ localStorage.setItem('guam-bookings',JSON.stringify(saved)); }catch(e){}
+
+const PACKING = [
+  {title:'출발 전 신청·예약',items:[
+    ['eta','G-CNMI ETA 또는 입국에 사용할 미국 비자·ESTA 확인','한국 여권으로 괌 비자 면제 프로그램 이용 시 각자 <a href="https://g-cnmi-eta.cbp.dhs.gov/" target="_blank" rel="noopener">공식 ETA</a> 승인 확인'],
+    ['edf','괌 전자 세관신고서(EDF) 작성·QR 저장','도착 72시간 이내 <a href="https://cqa.guam.gov/" target="_blank" rel="noopener">공식 사이트</a>에서 작성. 같은 가구 부부는 한 장 가능'],
+    ['insurance','두 사람 여행자보험 가입·증서 저장'],
+    ['roaming','두 사람 휴대폰 로밍 또는 eSIM 개통·데이터 설정 확인'],
+    ['money','USD 현금 환전·소액권 준비'],
+    ['cards','해외 결제 카드 2장·해외 사용 설정·비밀번호 확인'],
+    ['bookings','항공·호텔·식당·다이빙·스냅 바우처 저장','12/6 스테이크 19:30, 12/7 다이빙 09:30 픽업·타시 19:00, 12/8 스냅 17:20 픽업'],
+    ['offline','지도·일정·호텔 주소·비상 연락처 오프라인 저장'],
+    ['baggage','항공사 위탁·기내 수하물 무게와 액체·배터리 규정 확인']
+  ]},
+  {title:'기내 가방 · 절대 위탁하지 않을 것',items:[
+    ['passport','여권 2개·여권 영문 이름과 유효기간 확인'],
+    ['flight','항공권·호텔 예약 확인서·귀국 항공권'],
+    ['entry','ETA/비자/ESTA 승인 자료와 EDF QR코드 캡처'],
+    ['wallet','카드·현금·지갑·한국 신분증'],
+    ['phone','휴대폰·충전 케이블·이어폰'],
+    ['battery','보조배터리·카메라 예비 배터리','항공사 규정 확인 후 기내에 휴대'],
+    ['medcarry','매일 복용하는 약·안경/렌즈·필수 개인용품'],
+    ['carryclothes','갈아입을 속옷·가벼운 옷 1벌','위탁 수하물 지연에 대비'],
+    ['carrysmall','볼펜·마스크·티슈·손소독제·작은 지퍼백']
+  ]},
+  {title:'옷 · 신발 (각자)',items:[
+    ['tops','티셔츠·반팔 상의 4~5벌'],['bottoms','반바지·치마·가벼운 바지 2~3벌'],
+    ['underwear','속옷 5일분 + 여분 1~2개'],['socks','양말 4~5켤레'],['sleep','잠옷 1~2벌'],
+    ['outer','얇은 긴팔·가디건 1벌','실내 냉방·밤 대비'],
+    ['dinner','스테이크하우스·타시 그릴 저녁 옷과 신발'],['photooutfit','별빛네컷 촬영용 옷·액세서리'],
+    ['sneakers','편한 운동화'],['sandals','샌들·슬리퍼'],['laundry','세탁물 주머니']
+  ]},
+  {title:'해변 · 스쿠버 · 스노클링',items:[
+    ['swim','수영복 각자 2벌'],['rash','래시가드 또는 긴팔 수영복'],['aquashoes','아쿠아슈즈 각자 1켤레','건비치·이파오 산호와 바위 대비'],
+    ['snorkel','각자 얼굴에 맞는 스노클 마스크·호흡관','이파오 자유 스노클링용. 대여 시 호텔에 품목·외부 반출 확인'],
+    ['lifejacket','구명조끼 또는 몸에 맞는 부력 보조구 2개','수영이 익숙하지 않다면 특히 준비. 호텔 대여 가능 여부 확인'],
+    ['fins','핀(선택)·발 사이즈 확인','핀을 쓰면 이동이 편하지만 아쿠아슈즈와 함께 착용 가능한 유형인지 확인'],
+    ['antifog','마스크 김서림 방지제·사용 전 마스크 핏 점검'],
+    ['towels','비치 타월 2장 또는 호텔 외부 반출 가능 여부 확인'],
+    ['beachbag','비치백·방수팩·젖은 옷 봉투'],['sunscreen','워터프루프 선크림·선스틱'],
+    ['snorkelbuddy','두 사람 함께 입수·서로 시야 안에서 활동','리프 바깥과 깊은 곳은 피하고 현장 경고 표지 준수'],
+    ['scubakit','12/7 스쿠버용 수영복·수건·갈아입을 옷·물 준비','다이빙 장비와 왕복 이동은 상품 포함. 건강 상태·복용약을 업체에 미리 알리기'],
+    ['sea','입수 전 날씨·파도·<a href="https://epa.guam.gov/current-beach-report/" target="_blank" rel="noopener">해변 수질 안내</a> 확인']
+  ]},
+  {title:'세면 · 피부 · 건강',items:[
+    ['toothbrush','칫솔 2개'],['toothpaste','치약·치실'],['wash','세안제·클렌징 제품'],
+    ['shampoo','샴푸·컨디셔너·바디워시','호텔 제품을 쓸 예정이면 생략 가능'],
+    ['skincare','스킨케어·보습제·립밤·애프터선'],['hair','빗·머리끈·드라이 용품'],
+    ['shave','면도기·면도 용품'],['glasses','안경·콘택트렌즈·렌즈액·케이스'],
+    ['period','생리용품·개인 위생용품'],['basicmed','진통제·소화제·멀미약·알레르기약·밴드'],
+    ['prescription','처방약 원포장·필요한 처방 정보'],['bug','벌레 기피제'],
+    ['wipes','휴지·물티슈·손소독제']
+  ]},
+  {title:'전자기기 · 촬영 · 기타',items:[
+    ['camera','카메라·렌즈·메모리카드·충전기'],['charger','휴대폰 충전기·케이블'],
+    ['adapter','미국형 A/B 플러그 어댑터·기기 전압 확인'],['waterproof','휴대폰 방수 케이스·스트랩'],
+    ['sunglasses','선글라스·모자'],['umbrella','작은 우산 또는 얇은 우비'],
+    ['bottle','휴대용 물병'],['bags','지퍼백·비닐봉투·작은 에코백'],
+    ['dailybag','매일 들 가방에 물·카드·현금·선크림·휴대폰·보조배터리 챙기기']
+  ]}
+];
+let packed = {};
+try{packed=JSON.parse(localStorage.getItem('guam-packing-v1')||'{}')}catch(e){}
+document.getElementById('pack-groups').innerHTML=PACKING.map(group=>`<h3>${group.title}</h3><ul class="pack-group">${group.items.map(([id,label,note])=>`<li><label class="pack-item"><input type="checkbox" data-pack="${id}" ${packed[id]?'checked':''}><span>${label}${note?`<small class="small">${note}</small>`:''}</span></label></li>`).join('')}</ul>`).join('');
+function updatePackProgress(){
+  const boxes=[...document.querySelectorAll('[data-pack]')];
+  document.getElementById('pack-progress').textContent=`준비 완료 ${boxes.filter(b=>b.checked).length} / ${boxes.length}`;
+}
+document.querySelectorAll('[data-pack]').forEach(box=>box.addEventListener('change',()=>{
+  packed[box.dataset.pack]=box.checked;
+  try{localStorage.setItem('guam-packing-v1',JSON.stringify(packed))}catch(e){}
+  updatePackProgress();
 }));
+updatePackProgress();
 </script>
 </body>
 </html>
