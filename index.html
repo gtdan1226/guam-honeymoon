@@ -110,7 +110,7 @@
 </nav>
 
 <main class="wrap">
-  <section>
+  <section id="incheon-departure">
     <h2>인천공항 출발 · 12월 6일 ✈️</h2>
     <p class="theme">한국 시각 · KE 8419 07:45 출발. 아래 공항 도착·탑승구 시각은 여유를 둔 목표이며, 실제 탑승 시작 시각과 터미널은 탑승권에서 확인하세요.</p>
     <div class="panel"><table><tbody>
@@ -260,6 +260,7 @@ function gmaps(s){return `https://www.google.com/maps/search/?api=1&query=${s.la
 
 function render(i){
   const day = DAYS[i];
+  document.getElementById('incheon-departure').hidden = i !== 0;
   [...tabs.children].forEach((b,j)=>{
     const on = j===i;
     b.setAttribute('aria-selected', on);
