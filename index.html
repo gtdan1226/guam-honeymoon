@@ -38,6 +38,7 @@
   .tab[aria-selected="true"]{color:#fff;border-color:transparent}
 
   section{padding:26px 0}
+  section[hidden]{display:none}
   h2{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-bottom:4px}
   .theme{color:var(--muted);font-size:14px;margin-bottom:16px}
 
@@ -254,17 +255,20 @@ const BOOKINGS = [
 ];
 
 const tabs = document.getElementById('tabs');
+const mainSections = [...document.querySelectorAll('main > section')];
+const packingSection = document.getElementById('packing');
 let map, layer;
 
 function gmaps(s){return `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`}
 
 function render(i){
   const day = DAYS[i];
+  mainSections.forEach(section=>section.hidden=section===packingSection);
   document.getElementById('incheon-departure').hidden = i !== 0;
   [...tabs.children].forEach((b,j)=>{
     const on = j===i;
     b.setAttribute('aria-selected', on);
-    b.style.background = on ? DAYS[j].hex : '#fff';
+    b.style.background = on ? day.hex : '#fff';
   });
   document.getElementById('dayTitle').textContent = day.title;
   document.getElementById('dayTheme').textContent = day.theme;
@@ -296,6 +300,17 @@ function render(i){
     html:'<div style="font-size:22px;line-height:30px;text-align:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))">🏨</div>'})})
     .bindPopup('<b>두짓타니 괌 리조트</b>').addTo(layer);
   map.fitBounds(L.latLngBounds(latlngs.concat([[HOTEL.lat,HOTEL.lng]])),{padding:[30,30],maxZoom:15});
+  setTimeout(()=>map.invalidateSize(),0);
+}
+
+function showPacking(){
+  mainSections.forEach(section=>section.hidden=section!==packingSection);
+  [...tabs.children].forEach(b=>{
+    const on=b.id==='packing-tab';
+    b.setAttribute('aria-selected',on);
+    b.style.background=on?'var(--sea-deep)':'#fff';
+  });
+  history.replaceState(null,'','#packing');
 }
 
 DAYS.forEach((d,i)=>{
@@ -305,6 +320,12 @@ DAYS.forEach((d,i)=>{
   b.onclick=()=>{render(i); history.replaceState(null,'','#'+d.key)};
   tabs.appendChild(b);
 });
+const packingTab=document.createElement('button');
+packingTab.id='packing-tab';
+packingTab.className='tab'; packingTab.setAttribute('role','tab');
+packingTab.textContent='🧳 준비물';
+packingTab.onclick=showPacking;
+tabs.appendChild(packingTab);
 
 try{
   map = L.map('map',{scrollWheelZoom:false,tap:true});
@@ -313,7 +334,7 @@ try{
 }catch(e){ document.getElementById('map').style.display='none'; }
 
 const start = Math.max(0, DAYS.findIndex(d=>'#'+d.key===location.hash));
-render(start);
+if(location.hash==='#packing') showPacking(); else render(start);
 
 // 확정된 예약
 document.getElementById('bookings').innerHTML = BOOKINGS.map(b=>`
