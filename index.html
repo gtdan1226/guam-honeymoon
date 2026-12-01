@@ -17,7 +17,8 @@
   body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;background:var(--sand);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
   .wrap{max-width:880px;margin:0 auto;padding:0 18px}
   .prep{padding:22px 24px}.prep h3{margin:20px 0 8px;color:var(--sea-deep)}.prep h3:first-child{margin-top:0}.prep a{color:var(--sea-deep)}
-  .pack-progress{font-weight:700;color:var(--sea-deep);margin-bottom:12px}.pack-group{list-style:none}.pack-group li{border-bottom:1px solid var(--line)}.pack-group li:last-child{border:0}.pack-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}.pack-item input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--sea)}.pack-item span{flex:1}.pack-item .small{display:block;font-size:12.5px;color:var(--muted)}.pack-item input:checked+span{text-decoration:line-through;color:var(--muted)}.pack-note{font-size:13px;color:var(--muted);margin:10px 0 0}
+  .pack-progress{font-weight:700;color:var(--sea-deep);margin-bottom:12px}.pack-group{list-style:none}.pack-group li{border-bottom:1px solid var(--line)}.pack-group li:last-child{border:0}.pack-item{flex:1;min-width:0;padding:8px 0}.pack-item .small{display:block;font-size:12.5px;color:var(--muted)}.pack-people{display:flex;gap:5px;padding-top:7px}.pack-person{display:flex;align-items:center;gap:3px;font-size:12px;white-space:nowrap;cursor:pointer}.pack-person input{width:17px;height:17px;accent-color:var(--sea)}.pack-note{font-size:13px;color:var(--muted);margin:10px 0 0}
+  .pack-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px}.pack-row{display:flex;align-items:flex-start;gap:8px}.pack-row[hidden]{display:none}.pack-row .pack-item{flex:1;min-width:0}.pack-actions{display:flex;gap:4px;padding-top:6px}.pack-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;color:var(--sea-deep);font:inherit;font-size:12px;cursor:pointer}.pack-btn:hover{background:var(--sand)}.pack-edit,.pack-add{display:flex;gap:6px;padding:7px 0}.pack-edit input,.pack-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:14px}.pack-edit[hidden]{display:none}
 
   header{background:linear-gradient(160deg,var(--sea-deep),var(--sea) 60%,#3fb0b0);color:#fff;padding:48px 0 34px;position:relative;overflow:hidden}
   header::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-40px;height:80px;background:var(--sand);border-radius:50% 50% 0 0}
@@ -84,6 +85,7 @@
     .time{font-size:12px}
     #map{height:280px}
     th:nth-child(3),td:nth-child(3){display:none}
+    .prep{padding:16px}.pack-row{flex-wrap:wrap;gap:0 8px}.pack-item{flex-basis:100%;padding-bottom:0}.pack-people,.pack-actions{padding:3px 0 8px}.pack-actions{margin-left:auto}.pack-person{font-size:13px}
   }
 </style>
 </head>
@@ -139,9 +141,9 @@
 
   <section id="packing">
     <h2>출발 전 · 준비물 체크리스트 🧳</h2>
-    <p class="theme">두 사람 기준입니다. 각 항목을 체크하면 이 기기에 저장돼요.</p>
+    <p class="theme">각 항목을 신부·신랑이 따로 체크할 수 있어요. 변경 내용은 이 기기에 저장됩니다.</p>
     <div class="panel prep">
-      <p class="pack-progress" id="pack-progress" aria-live="polite"></p>
+      <div class="pack-toolbar"><p class="pack-progress" id="pack-progress" aria-live="polite"></p><button type="button" class="pack-btn" id="pack-reset">전체 초기화</button></div>
       <div id="pack-groups"></div>
       <p class="pack-note"><b>스노클 장비 대여:</b> 스쿠버 장비는 예약 상품에 포함되지만 12/9 이파오 자유 스노클링 장비는 포함되지 않습니다. <a href="https://www.visitguam.com/listing/dusit-thani-guam-resort/1099/" target="_blank" rel="noopener">괌 관광청</a>은 두짓타니의 해변 장비 대여를 표시하지만 마스크·호흡관·핀·구명조끼의 재고와 이파오 반출 가능 여부는 확인되지 않았습니다. <a href="mailto:dtguconcierge@dusit.com">호텔 컨시어지에 문의</a>하고 확답이 없다면 한국에서 각자 장비를 챙기세요. 이파오 해변 자체의 장비 대여소는 확인되지 않았습니다.</p>
     </div>
@@ -351,18 +353,90 @@ const PACKING = [
   ]}
 ];
 let packed = {};
-try{packed=JSON.parse(localStorage.getItem('guam-packing-v1')||'{}')}catch(e){}
-document.getElementById('pack-groups').innerHTML=PACKING.map(group=>`<h3>${group.title}</h3><ul class="pack-group">${group.items.map(([id,label,note])=>`<li><label class="pack-item"><input type="checkbox" data-pack="${id}" ${packed[id]?'checked':''}><span>${label}${note?`<small class="small">${note}</small>`:''}</span></label></li>`).join('')}</ul>`).join('');
+try{
+  const saved=JSON.parse(localStorage.getItem('guam-packing-v1')||'{}');
+  Object.entries(saved).forEach(([id,value])=>{
+    packed[id]=typeof value==='boolean'?{bride:value,groom:value}:{bride:!!value.bride,groom:!!value.groom};
+  });
+}catch(e){}
+let packChanges = {edits:{},removed:[],added:[]};
+try{
+  const saved=JSON.parse(localStorage.getItem('guam-packing-custom-v1')||'{}');
+  packChanges={edits:saved.edits||{},removed:Array.isArray(saved.removed)?saved.removed:[],added:Array.isArray(saved.added)?saved.added:[]};
+}catch(e){}
+function savePackChanges(){try{localStorage.setItem('guam-packing-custom-v1',JSON.stringify(packChanges))}catch(e){}}
+function savePacked(){try{localStorage.setItem('guam-packing-v1',JSON.stringify(packed))}catch(e){}}
+function packButton(label,action){
+  const button=document.createElement('button');
+  button.type='button';button.className='pack-btn';button.textContent=label;button.addEventListener('click',action);
+  return button;
+}
+function renderPacking(){
+  const root=document.getElementById('pack-groups');root.replaceChildren();
+  PACKING.forEach((group,groupIndex)=>{
+    const heading=document.createElement('h3');heading.textContent=group.title;root.appendChild(heading);
+    const list=document.createElement('ul');list.className='pack-group';root.appendChild(list);
+    const items=group.items.map(([id,label,note])=>({id,label,note,custom:false}))
+      .concat(packChanges.added.filter(item=>item.group===groupIndex).map(item=>({...item,custom:true})));
+    items.filter(item=>!packChanges.removed.includes(item.id)).forEach(item=>{
+      const row=document.createElement('li');list.appendChild(row);
+      const display=document.createElement('div');display.className='pack-row';row.appendChild(display);
+      const content=document.createElement('div');content.className='pack-item';display.appendChild(content);
+      if(packChanges.edits[item.id]) content.textContent=packChanges.edits[item.id];
+      else if(item.custom) content.textContent=item.label;
+      else content.innerHTML=item.label;
+      if(item.note){const small=document.createElement('small');small.className='small';small.innerHTML=item.note;content.appendChild(small)}
+      const people=document.createElement('div');people.className='pack-people';display.appendChild(people);
+      [['bride','신부'],['groom','신랑']].forEach(([person,name])=>{
+        const label=document.createElement('label');label.className='pack-person';people.appendChild(label);
+        const box=document.createElement('input');box.type='checkbox';box.dataset.pack=item.id;box.dataset.person=person;box.checked=!!packed[item.id]?.[person];label.appendChild(box);
+        label.appendChild(document.createTextNode(name));
+        box.addEventListener('change',()=>{
+          packed[item.id]={...(packed[item.id]||{bride:false,groom:false}),[person]:box.checked};
+          savePacked();updatePackProgress();
+        });
+      });
+      const actions=document.createElement('div');actions.className='pack-actions';display.appendChild(actions);
+      const edit=document.createElement('form');edit.className='pack-edit';edit.hidden=true;row.appendChild(edit);
+      const input=document.createElement('input');input.type='text';input.required=true;input.maxLength=120;input.setAttribute('aria-label','준비물 이름');edit.appendChild(input);
+      edit.appendChild(packButton('저장',()=>{}));edit.lastChild.type='submit';
+      edit.appendChild(packButton('취소',()=>{edit.hidden=true;display.hidden=false}));
+      actions.appendChild(packButton('수정',()=>{input.value=packChanges.edits[item.id]||item.label.replace(/<[^>]+>/g,'');display.hidden=true;edit.hidden=false;input.focus()}));
+      actions.appendChild(packButton('삭제',()=>{
+        if(item.custom)packChanges.added=packChanges.added.filter(added=>added.id!==item.id);
+        else packChanges.removed.push(item.id);
+        delete packed[item.id];delete packChanges.edits[item.id];savePacked();savePackChanges();renderPacking();
+      }));
+      edit.addEventListener('submit',event=>{
+        event.preventDefault();const value=input.value.trim();if(!value)return;
+        packChanges.edits[item.id]=value;savePackChanges();renderPacking();
+      });
+    });
+    const add=document.createElement('form');add.className='pack-add';root.appendChild(add);
+    const input=document.createElement('input');input.type='text';input.required=true;input.maxLength=120;input.placeholder='이 분류에 준비물 추가';input.setAttribute('aria-label',group.title+' 준비물 추가');add.appendChild(input);
+    const button=document.createElement('button');button.type='submit';button.className='pack-btn';button.textContent='추가';add.appendChild(button);
+    add.addEventListener('submit',event=>{
+      event.preventDefault();const value=input.value.trim();if(!value)return;
+      packChanges.added.push({id:'custom-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),label:value,group:groupIndex});
+      savePackChanges();renderPacking();
+    });
+  });
+  updatePackProgress();
+}
 function updatePackProgress(){
   const boxes=[...document.querySelectorAll('[data-pack]')];
-  document.getElementById('pack-progress').textContent=`준비 완료 ${boxes.filter(b=>b.checked).length} / ${boxes.length}`;
+  const total=boxes.length/2;
+  const bride=boxes.filter(b=>b.dataset.person==='bride'&&b.checked).length;
+  const groom=boxes.filter(b=>b.dataset.person==='groom'&&b.checked).length;
+  document.getElementById('pack-progress').textContent=`신부 ${bride}/${total} · 신랑 ${groom}/${total}`;
 }
-document.querySelectorAll('[data-pack]').forEach(box=>box.addEventListener('change',()=>{
-  packed[box.dataset.pack]=box.checked;
-  try{localStorage.setItem('guam-packing-v1',JSON.stringify(packed))}catch(e){}
-  updatePackProgress();
-}));
-updatePackProgress();
+document.getElementById('pack-reset').addEventListener('click',()=>{
+  if(!confirm('추가·수정·삭제한 항목과 모든 체크 상태를 기본값으로 되돌릴까요?'))return;
+  packed={};packChanges={edits:{},removed:[],added:[]};
+  try{localStorage.removeItem('guam-packing-v1');localStorage.removeItem('guam-packing-custom-v1')}catch(e){}
+  renderPacking();
+});
+renderPacking();
 </script>
 </body>
 </html>
