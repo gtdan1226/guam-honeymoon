@@ -20,6 +20,7 @@
   .pack-progress{font-weight:700;color:var(--sea-deep);margin-bottom:12px}.pack-group{list-style:none}.pack-group li{border-bottom:1px solid var(--line)}.pack-group li:last-child{border:0}.pack-item{flex:1;min-width:0;padding:8px 0}.pack-item .small{display:block;font-size:12.5px;color:var(--muted)}.pack-people{display:flex;gap:5px;padding-top:7px}.pack-person{display:flex;align-items:center;gap:3px;font-size:12px;white-space:nowrap;cursor:pointer}.pack-person input{width:17px;height:17px;accent-color:var(--sea)}.pack-note{font-size:13px;color:var(--muted);margin:10px 0 0}
   .pack-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px}.pack-row{display:flex;align-items:flex-start;gap:8px}.pack-row[hidden]{display:none}.pack-row .pack-item{flex:1;min-width:0}.pack-actions{display:flex;gap:4px;padding-top:6px}.pack-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;color:var(--sea-deep);font:inherit;font-size:12px;cursor:pointer}.pack-btn:hover{background:var(--sand)}.pack-edit,.pack-add{display:flex;gap:6px;padding:7px 0}.pack-edit input,.pack-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:14px}.pack-edit[hidden]{display:none}
 
+  .pack-toolbar{flex-wrap:wrap}.pack-tools{display:flex;gap:6px}.pack-save-status{min-height:18px;margin:-4px 0 12px;font-size:12px;color:var(--sea-deep)}
   header{background:linear-gradient(160deg,var(--sea-deep),var(--sea) 60%,#3fb0b0);color:#fff;padding:48px 0 34px;position:relative;overflow:hidden}
   header::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-40px;height:80px;background:var(--sand);border-radius:50% 50% 0 0}
   .eyebrow{font-size:13px;letter-spacing:.14em;opacity:.85;text-transform:uppercase}
@@ -166,9 +167,10 @@
 
   <section id="packing">
     <h2>출발 전 · 준비물 체크리스트 🧳</h2>
-    <p class="theme">각 항목을 신부·신랑이 따로 체크할 수 있어요. 변경 내용은 이 기기에 저장됩니다.</p>
+    <p class="theme">각 항목을 신부·신랑이 따로 체크할 수 있어요. 변경 내용은 자동 저장되며, 저장 버튼으로 다시 확인할 수 있습니다. 이 브라우저에만 저장됩니다.</p>
     <div class="panel prep">
-      <div class="pack-toolbar"><p class="pack-progress" id="pack-progress" aria-live="polite"></p><button type="button" class="pack-btn" id="pack-reset">전체 초기화</button></div>
+      <div class="pack-toolbar"><p class="pack-progress" id="pack-progress" aria-live="polite"></p><div class="pack-tools"><button type="button" class="pack-btn" id="pack-save">저장</button><button type="button" class="pack-btn" id="pack-reset">전체 초기화</button></div></div>
+      <p class="pack-save-status" id="pack-save-status" role="status" aria-live="polite"></p>
       <div id="pack-groups"></div>
       <p class="pack-note"><b>스노클 장비 대여:</b> 스쿠버 장비는 예약 상품에 포함되지만 12/9 이파오 자유 스노클링 장비는 포함되지 않습니다. <a href="https://www.visitguam.com/listing/dusit-thani-guam-resort/1099/" target="_blank" rel="noopener">괌 관광청</a>은 두짓타니의 해변 장비 대여를 표시하지만 마스크·호흡관·핀·구명조끼의 재고와 이파오 반출 가능 여부는 확인되지 않았습니다. <a href="mailto:dtguconcierge@dusit.com">호텔 컨시어지에 문의</a>하고 확답이 없다면 한국에서 각자 장비를 챙기세요. 이파오 해변 자체의 장비 대여소는 확인되지 않았습니다.</p>
     </div>
@@ -422,6 +424,14 @@ try{
 }catch(e){}
 function savePackChanges(){try{localStorage.setItem('guam-packing-custom-v1',JSON.stringify(packChanges))}catch(e){}}
 function savePacked(){try{localStorage.setItem('guam-packing-v1',JSON.stringify(packed))}catch(e){}}
+document.getElementById('pack-save').addEventListener('click',()=>{
+  const status=document.getElementById('pack-save-status');
+  try{
+    localStorage.setItem('guam-packing-v1',JSON.stringify(packed));
+    localStorage.setItem('guam-packing-custom-v1',JSON.stringify(packChanges));
+    status.textContent='이 브라우저에 저장했습니다.';
+  }catch(e){status.textContent='저장하지 못했습니다. 브라우저 저장 공간 설정을 확인해 주세요.';}
+});
 function packButton(label,action){
   const button=document.createElement('button');
   button.type='button';button.className='pack-btn';button.textContent=label;button.addEventListener('click',action);
