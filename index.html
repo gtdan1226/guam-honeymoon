@@ -134,7 +134,7 @@
     <h2>문의 연락처 ☎️</h2>
     <p class="theme">현지 업체 담당자 번호는 액티비티 바우처에서 확인하세요. 여행 전 연락처와 바우처를 오프라인으로 저장해 두세요.</p>
     <div class="panel"><table><thead><tr><th>문의할 곳</th><th>연락 방법</th><th>확인할 내용</th></tr></thead><tbody>
-      <tr><td>두짓타니 괌 리조트</td><td><a href="tel:+16716488000">+1 671-648-8000</a><span class="small"><a href="mailto:dtguconcierge@dusit.com">dtguconcierge@dusit.com</a></span></td><td>체크인·짐 보관·12/10 정오 체크아웃·스노클 장비 외부 반출</td></tr>
+      <tr><td>두짓타니 괌 리조트</td><td><a href="tel:+16716488000">+1 671-648-8000</a><span class="small"><a href="mailto:dtguconcierge@dusit.com">dtguconcierge@dusit.com</a></span></td><td>체크인 시 두짓 골드 회원번호 제시·예약 연동 확인, 짐 보관·12/10 정오 체크아웃·스노클 장비 외부 반출</td></tr>
       <tr><td>Alfredo's Steak House</td><td><a href="tel:+16716488000">호텔 대표 +1 671-648-8000</a></td><td>12/6 19:30 예약 확인</td></tr>
       <tr><td>Tasi Grill</td><td><a href="tel:+16716488525">+1 671-648-8525</a></td><td>12/7 19:00 예약 확인</td></tr>
       <tr><td>스쿠버 · 핫써니</td><td><a href="tel:+821099060311">+82 10-9906-0311</a><span class="small">카카오톡 hotsunny2019 · <a href="mailto:hotsunnyguam@gmail.com">이메일</a></span></td><td>두짓타니 G층 10:50 픽업과 바우처 최종 시각 확인</td></tr>
@@ -198,7 +198,7 @@ const DAYS = [
    stops:[
     {t:"13:00", n:"괌 공항 도착", d:"입국심사·짐 찾기·택시 승차 후 호텔 이동. 소요 시간은 당일 상황에 따라 변동", tag:["act","이동"], lat:13.48564, lng:144.80014},
     {t:"14:30", n:"점심 · Beachin' Shrimp", d:"도착 절차가 길어지면 점심을 미루고 먼저 호텔로 이동", tag:["meal","점심"], lat:13.51360, lng:144.80580},
-    {t:"15:00", n:"체크인", d:"짐 정리 후 해변으로", tag:["act","호텔"], lat:HOTEL.lat, lng:HOTEL.lng, skip:true},
+    {t:"15:00", n:"체크인", d:"두짓 골드 가입 완료 · 회원번호를 제시하고 호텔 예약 연동 확인. 짐 정리 후 해변으로", tag:["act","호텔"], lat:HOTEL.lat, lng:HOTEL.lng, skip:true},
     {t:"15:30", n:"호텔 앞 투몬 비치", d:"물놀이 → 비치바에서 한잔", tag:["beach","해변"], lat:13.51542, lng:144.80487},
     {t:"17:15", n:"투몬 나이트마켓", d:"일요일 저녁만 열리는 야시장, 걸어서 7분", tag:["shop","구경"], lat:13.50963, lng:144.80517},
     {t:"19:30", n:"저녁 · Alfredo's Steak House", d:"예약 완료 · 호텔 안 파인다이닝 스테이크하우스", tag:["meal","저녁"], book:true, lat:13.51388, lng:144.80481}
@@ -351,6 +351,7 @@ const PACKING = [
     ['eta','G-CNMI ETA 또는 입국에 사용할 미국 비자·ESTA 확인','한국 여권으로 괌 비자 면제 프로그램 이용 시 각자 <a href="https://g-cnmi-eta.cbp.dhs.gov/" target="_blank" rel="noopener">공식 ETA</a> 승인 확인'],
     ['edf','괌 전자 세관신고서(EDF) 작성·QR 저장','도착 72시간 이내 <a href="https://cqa.guam.gov/" target="_blank" rel="noopener">공식 사이트</a>에서 작성. 같은 가구 부부는 한 장 가능'],
     ['insurance','두 사람 여행자보험 가입·증서 저장'],
+    ['dusitgold','두짓 골드 회원번호·가입 이메일 저장, 호텔 예약 연동 확인','가입 완료. 체크인 때 회원번호를 제시하고 적용 가능한 혜택은 호텔에 확인'],
     ['roaming','두 사람 휴대폰 로밍 또는 eSIM 개통·데이터 설정 확인'],
     ['money','USD 현금 환전·소액권 준비'],
     ['cards','해외 결제 카드 2장·해외 사용 설정·비밀번호 확인'],
